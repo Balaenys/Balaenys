@@ -4,6 +4,6 @@
 
 > Not financial advice: the price is my contributions in the last 30 days.
 
-[project-one](https://github.com/YOUR_USERNAME/project-one) · [project-two](https://github.com/YOUR_USERNAME/project-two) · [project-three](https://github.com/YOUR_USERNAME/project-three)
+[project-one](https://github.com/Balaeynys/bookbot) · [project-two](https://github.com/Balaenys/asteroids) · [project-three](https://github.com/Balaenys/Simple-Calculator)
 
 [GitHub](https://github.com/YOUR_USERNAME)
