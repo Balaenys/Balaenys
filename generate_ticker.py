@@ -33,11 +33,11 @@ query($login:String!,$from:DateTime!,$to:DateTime!){
     name login bio avatarUrl
     followers{totalCount}
     repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100){
-      totalCount nodes{stargazerCount}
+      totalCount nodes{name stargazerCount primaryLanguage{name color}}
     }
     contributionsCollection(from:$from,to:$to){
       contributionCalendar{weeks{contributionDays{date contributionCount}}}
-      commitContributionsByRepository(maxRepositories:10){
+      commitContributionsByRepository(maxRepositories:100){
         repository{name stargazerCount primaryLanguage{name color}}
         contributions{totalCount}
       }
@@ -66,6 +66,7 @@ def fetch(login):
               for d in w["contributionDays"]]
              for w in cc["contributionCalendar"]["weeks"]]
     repos = []
+    repo_names = set()
     for c in cc["commitContributionsByRepository"]:
         r = c["repository"]
         if r["name"].lower() == login.lower():
@@ -75,6 +76,16 @@ def fetch(login):
                           lang=lang.get("name", "Other"),
                           color=lang.get("color") or "#8b96a8",
                           vol=c["contributions"]["totalCount"]))
+        repo_names.add(r["name"].lower())
+    for r in u["repositories"]["nodes"]:
+        if (r["name"].lower() == login.lower()
+                or r["name"].lower() in repo_names
+                or not r["primaryLanguage"]
+                or r["primaryLanguage"]["name"] != "Java"):
+            continue
+        repos.append(dict(name=r["name"], stars=r["stargazerCount"],
+                          lang="Java", color=r["primaryLanguage"].get("color") or EXTRA_SECTORS["Java"],
+                          vol=0))
     repos.sort(key=lambda r: -r["vol"])
     avatar = None
     try:
@@ -257,6 +268,9 @@ def build(p):
     y += 150 + 16
 
     rows = p["repos"][:5]
+    java_repos = [r for r in p["repos"] if r["lang"] == "Java"]
+    if java_repos and not any(r["lang"] == "Java" for r in rows):
+        rows = rows[:4] + [java_repos[0]]
     hh = 56 + max(len(rows), 1) * 34
     o.append(panel(y, "HOLDINGS", hh))
     if not rows:
